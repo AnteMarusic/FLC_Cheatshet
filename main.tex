@@ -1,0 +1,458 @@
+\documentclass[10pt,oneside,a4paper]{article}
+\usepackage[margin=0.5in]{geometry} 
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{multicol}
+
+
+\begin{document}
+\begin{multicols}{2}
+      \section{Languages concepts}
+      \begin{itemize}
+            \item alphabeth: finite set of symbols
+            \item string: ordered list of alphabeth simbols
+            \item proper substring: x $|$ VxN and V and N not empty
+            \item language: potentially infinite set of strings
+            \item universal language: set of all possible strings given the alphabeth
+      \end{itemize}
+      \[FIN \subset REG \subset CF \subset Context Sens. \subset Recurs. Enum.\]
+      operations on strings
+      \begin{itemize}
+            \item concat
+            \item reflection
+            \item power and star
+      \end{itemize}
+      properties of operations on strings
+      \begin{itemize}
+            \item $(xy)^R == y^Rx^R$
+      \end{itemize}
+      operations on sets
+      \begin{itemize}
+            \item concat
+            \item reflection
+            \item power and star
+      \end{itemize}
+      properties of operations on set
+      \begin{itemize}
+            \item star on set: idempotent, commutes with reflection, closed with concat,
+                  monotonic
+      \end{itemize}
+
+      \section{Regular languages}
+      \textbf{Regex}
+      \begin{itemize}
+            \item $* > . > |$
+            \item closed under concat, union, star, intersect and complement
+            \item non terminal go away with computation
+      \end{itemize}
+      \textbf{FSA}
+      \textbf{Unilinear grammars}
+
+      \textbf{algos}
+      \begin{itemize}
+            \item \textbf{enumerate generated strings}: build the generation tree up to the desired level
+            \item \textbf{cleaning}: remove non accessible and non post-accessible (nodes from where cannot reach the terminal) nodes.
+            \item \textbf{Thompson}: transform each part of the regex like this\\
+                  \includegraphics[width=0.8\columnwidth]{Figures/thomps.png}
+            \item \textbf{epsylon moves elimination}:
+                  \begin{itemize}
+                        \item transitive closure of epsylon-moves\\
+                              \includegraphics[width=0.8\columnwidth]{Figures/eps3.png}
+
+                        \item backward propagation of scanning moves over epsylon-moves\\
+                              \includegraphics[width=0.8\columnwidth]{Figures/eps2.png}
+
+                        \item new final states: backward propagation\\
+                              \includegraphics[width=0.8\columnwidth]{Figures/eps1.png}
+
+                        \item elimination of epsylon moves
+                  \end{itemize}
+
+            \item \textbf{BS}: Berry Sethi: can be done starting from an automaton or
+                  a regex.
+                  \begin{enumerate}
+                        \item Number the letters in the regex/on the arcs
+                        \item Find the letters that can be first (initial set)
+                        \item for every numbered letter, find the possible next ones.
+                        \item Create the first state of the automaton calling it as the initial set
+                        \item For every letter in the initial state create an outgoing arc that takes to the
+                              union of the follower sets of all the numbered letters of that type
+                  \end{enumerate}
+            \item \textbf{BMC}: Brzozowski McCluskey:
+
+                  method to find a regular expression that generates the same language of a given
+                  automaton.
+                  \begin{enumerate}
+                        \item Get the automaton (that can be non minimal and with epsylon moves)
+                        \item Create a single initial and final state in case there are multiple initial and
+                              finals (add epsylon moves)
+                        \item Eliminate progressively each state, and substitute it with new transitions that
+                              simulate that state.
+                  \end{enumerate}
+            \item \textbf{union of two automaton}: Just create a new initial state that with epsylon moves
+                  reaches the two initial states of the two automatons
+
+            \item  \textbf{Reflection}:
+                  going from a (deterministic) automaton for language L to that for $L^R$ requires to:
+                  \begin{itemize}
+                        \item switch initial and final states
+                        \item reverse the arrows direction
+                  \end{itemize}
+                  Both operations may introduce nondeterminism
+
+            \item \textbf{Inversion (complement)}:
+                  \begin{enumerate}
+                        \item make the automaton DETERMINISTIC
+                        \item for every state add an edge for every char not already present, and sent it to
+                              the sink state.
+                        \item Final states become non final and viceversa
+                  \end{enumerate}
+
+            \item \textbf{intersection}:\\
+                  \includegraphics[width=0.8\columnwidth]{Figures/inters.png}
+                  \begin{enumerate}
+                        \item Create the cartesian product automaton. Initial and final state are the
+                              cartesian product of initial states and final states respectively.
+                        \item For every state in the matrix, add edges.
+                        \item Clean the automaton.
+                  \end{enumerate}
+            \item \textbf{Minimization}:
+                  \begin{enumerate}
+                        \item Build a table where there is a cell for each unordered pair of states.
+                        \item mark as distinguishable the pairs of states that are final and non final.
+                        \item for every pair, write to what pair the automaton will move for every letter in
+                              the alphabet. If the pair ends up in a distinguishable state, then also that
+                              pair is distinguishable.
+                        \item If there are any undistinguishable states, merge them.
+                  \end{enumerate}
+
+      \end{itemize}
+      \includegraphics[width=0.8\columnwidth]{Figures/algos.png}
+
+      \section{Context free}
+      Describing: Grammars • Recognizing: Recursive Descent, (E)LL, (E)LR Regular
+      Languages \textbf{Grammars}
+      \begin{enumerate}
+            \item \textbf{what REG cannot do}:
+                  \begin{itemize}
+                        \item Count an arbitrarily big number
+                        \item Find palindromes
+                  \end{itemize}
+            \item \textbf{Unilinear grammar}: grammars that have rules only in this format.
+                  \[A->aB \quad C->Dd\]
+                  If the grammar is only left or right unilinear, then it has the same expressive
+                  power ad REG.\\ we can go from automaton to grammar
+                  \includegraphics[width=0.8\columnwidth]{Figures/fsa_to_grammar.png} we can go
+                  from grammar to automaton.
+                  \includegraphics[width=0.8\columnwidth]{Figures/grammar_to_fsa.png}
+
+            \item \textbf{Context free grammar}:
+                  \begin{itemize}
+                        \item Backus Naur From (BNF) is the convention for CF grammar. It just says that the
+                              non terminal are capital letters, the axiom is "S" and the terminal are lower
+                              case letter.
+                        \item Grammars where the left side of each rule is a single non terminal.
+                  \end{itemize}
+            \item \textbf{Grammar cleaning}:
+                  \begin{enumerate}
+                        \item \textbf{reachable non terminal}: reachable from the axiom.\\ Algo:
+                              \begin{enumerate}
+                                    \item def set is empty initially.
+                                    \item add all the non terminal that have a rule $A->t$ where t is terminal.
+                                    \item for every rule $A->BCD...$ if BCD... are in the defined set or are terminal,
+                                          then add A.
+                                    \item continue until fixed point.
+                              \end{enumerate}
+                        \item \textbf{defined non terminal}: generates a language that is not empty
+                              \begin{enumerate}
+                                    \item Explore the grammar by starting from the axiom. Eliminate all the unreachable
+                                          non terminals.
+                              \end{enumerate}
+                        \item \textbf{Circular derivations}: there is some derivation that from one non terminal returns to the same
+                              without adding anything else $A=>^+A$. \textbf{Recursive derivations} instead are necessary, and are for
+                              example: $A=>aAb$
+                  \end{enumerate}
+
+            \item \textbf{Model precedence and associativity}:
+                  \begin{itemize}
+                        \item Lower precedence derived first
+                        \item left associativity left recursion $A \rightarrow Aa$
+                        \item right associativity right recursion $A \rightarrow aA$
+                  \end{itemize}
+
+            \item \textbf{Strong and weak equivalence}:
+                  \begin{itemize}
+                        \item \textbf{weak equivalence}: the two grammars generates the same language. Weak is NON DECIDABLE.
+                        \item \textbf{strong equivalence}: the two grammars generate the same language and the same
+                              derivation tree.
+                  \end{itemize}
+
+            \item \textbf{Dyck language}:
+                  \[S->aScS|\epsilon\]
+
+            \item \textbf{closed under union, concat and star}:
+                  \begin{itemize}
+                        \item \textbf{union}: $S->S_1|S_2$ where S1 and S2 generate the two languages
+                        \item \textbf{concatenation}: $S->S_1S_2$ where S1 and S2 generate the two languages
+                        \item \textbf{star}: $S->SS_1|\epsilon$
+                  \end{itemize}
+
+            \item  \textbf{Mirror language}: is obtained by reversing the right part of the rule.
+
+            \item \textbf{Ambiguity}: A grammar is ambiguous if exists a string in the language that admits
+                  two different derivation trees. determining if a grammar is ambiguous is UNDECIDABLE.
+
+            \item \textbf{swapping left and right recursion}: handling only the easy case of removing immediate recursion:
+                  $$A->Ab|Ac|Ad \quad A->x|y$$ becomes $$A->xA'|yA' \quad A'->bA'|cA'|dA'$$. So first I generate the leftmost char,
+                  then the rest
+      \end{enumerate}
+
+      \textbf{ELL}
+      \begin{itemize}
+            \item First(A): the set of terminals that will be derived from the non-terminal A
+            \item Follow(B): the set of terminals that can follow the non terminal B
+      \end{itemize}
+      This are used to build LL(1) parsing tables
+
+      \begin{itemize}
+            \item Guide(A): are the sets that we put on the immaginary arrow to the machine of
+                  the non terminal from a state that has a transition with that non terminal.
+                  (equivalent to first)
+            \item Prospect(B): sets that we put on the final states of each machine (equivalent
+                  to follow)
+      \end{itemize}
+
+      The prospect set has the propagation rule. It is relevant only for machine nets
+      that contains machines with multiple entry points.
+
+      TODOOOOOOOOOOOOOOOOOOOOOOOOOO rules for the grammar to be LL(k)
+      \begin{itemize}
+            \item Right Recursive
+            \item not ambiguous
+            \item deterministic parser.
+      \end{itemize}
+
+      LL is less powerful that ELL because LL has just the lookahead, instead ELL has
+      also information on the state of the machine net
+
+      \textbf{ELR(1)}
+      \begin{itemize}
+            \item computational model is the pilot automaton.
+            \item If the grammar is not ELR(1) we will have conflicts in the pilot graph.
+      \end{itemize}
+
+      The family of ELR(1) languages concides with that of the deterministic
+      languages.
+
+      \textbf{Execution of the pilot automaton} TODOOOOOOOOOOOOOOOOOOOOOOOOOO
+      \begin{itemize}
+            \item Push on the stack the initial state.
+            \item Push on the stack the first char and the state where the pilot goes.
+            \item \textbf{Reduce}: If the next char matches the lookahead set of one of the final candidates it
+                  means that we need to reduce, so we rewind the machine to the initial state of
+                  the machine where the non terminal candidate belongs. There will be now a transition from the state
+                  were we rewinded to that has the corresponding non terminal, so we push the non terminal
+                  associated to that machine and the state where the transition goes.
+            \item \textbf{Shift}: Push a terminal on the stack and the state where the pilot goes.
+      \end{itemize}
+      \textbf{computation of the pilot automaton.}
+      Each node will contain a list of candidates. A candidates has a state and a list of the lookaheads.
+      Lookaheads are the character that is expected at the end of the execution line
+      \begin{itemize}
+            \item Start from the initial state of the axiom machine, draw the first state of the
+                  pilot that will have as candidate the initial state with the terminator as
+                  lookahead.
+
+            \item compute the closure of the current state: starting from that state, if there
+                  are any non terminal outgoing arcs add to the current pilot state the start
+                  state of the machine of the non terminal (where I would be if I took that
+                  transition). Remember that the closure is a recursive operation, so if I add a
+                  new state that has outgoing terminal character transitions, then I need to add
+                  also those. The lookahead of each state added to the closure are: If the state
+                  of the machine of the non terminal that we reach is final, then we copy the
+                  lookahead of the origin state. Then we need to get all the terminal that are
+                  outgoing of the destination node in the machine of the caller.
+
+            \item when we add a candidate we mark him final if the state of the corresponding
+                  machine is final.
+
+            \item From the state create all the outgoing transitions. The new state has the same
+                  lookahead of the state that generated it.
+
+            \item Lookahead is the first char that we can read after taking the transition.
+      \end{itemize}
+      conditions for a grammar to be ELR(1):
+      no left recursion, no multiple transitions, the pilot graph doesn't contain conflicts.
+
+      \textbf{conflicts}:
+      \begin{itemize}
+            \item \textbf{Convergence conflict}: is when from one state of the pilot there are two transitions with the same
+                  terminal, that take to the same state, and the subtransitions take to the same candidate
+            \item \textbf{Shift reduce conflict}:is when the state is final and lookahead set contains the same char as an outgoing
+                  transition.
+            \item \textbf{Reduce reduce conflict}: if a state contains two final candidates and their lookahead have a non empty
+                  intersection.
+      \end{itemize}
+
+      \textbf{LL(1) from the pilot}:
+      Single transition property means that there are no multiple transitions in the pilot automaton.
+      \begin{itemize}
+            \item The pilot automaton satisfies the ELR(1) condition
+            \item There are no left recursive derivations
+            \item The pilot automaton has no multiple transitions (STP condition is satisfied)
+      \end{itemize}
+
+      \section{Translation}
+      After we recognise a string as part of a language, we want to translate it. So
+      from a source grammar we want to go to a target grammar (ex C to Assembly). The
+      translation function can be:
+      \begin{itemize}
+            \item  \textbf{Surjective}: In this case a string can
+                  have multiple translations, and every sentence of the target language is the
+                  image of some string in the source language.
+            \item \textbf{Bijective}: one to one
+                  translation from both sides.
+            \item \textbf{One valued}: is a function, meaning that each string in the source grammar
+                  has a single possible translation.
+      \end{itemize}
+
+      Note how if a translation is not one valued, the inverse translation will never
+      be deterministic.
+
+      \textbf{purely syntactic translation}: translate word by word.
+
+      Syntactic translation scheme: 1. 2. 3. 1-1 map between rules of G1 and G2
+      (hence same number of rules) matching rules differ only in the terminal symbols
+      in matching rules the nonterminals are the same number and in the same order As
+      a consequence
+
+      • combine the scheme into a unique translation grammar Gt
+      • compute the translation by means of a pushdown automaton.
+
+      Encode the translation in a translation grammar.
+
+      Infix to postfix translation grammar.
+      \[
+            \begin{array}{rcll}
+                  E & \to & E \;\frac{+}{\epsilon} \; E               & \frac{\varepsilon}{add} \\
+                  E & \to & E \;\frac{-}{\epsilon}\; E                & \frac{\varepsilon}{sub} \\
+                  E & \to & \frac{(}{\epsilon}\,E\,\frac{)}{\epsilon}                           \\
+                  E & \to & \frac{i}{i}
+            \end{array}
+      \]
+
+      1. LL(1) w writing actions
+      2. LR(1) w writing actions
+      4. Special cases: finite tranducers, regular translation expressions
+
+      \begin{itemize}
+            \item translation on LL(1): Necessary condition: G1 be ELL(1) (or ELL(k))
+            \item translation on LR(1): only appropriate and safe to execute write actions at
+                  reduction time To ensure that, the transl. grammar Gt must be normalized, in
+                  the postfix normal form (all things that need to be written must appear at the
+                  end of the rule)
+            \item transductor automaton
+      \end{itemize}
+
+      \textbf{Attribute grammars}
+      They use functions applied to the syntax tree to compute some semantic attributes.
+      After the computation we obtain a decorated syntax tree that contains the
+      values of the attributes in each node.
+
+      \begin{itemize}
+            \item Define attributes associated to the non terminal.
+
+            \item Left attributes (called synthesysed) if they refer to a non terminal in the
+                  left side of a rule.
+
+            \item Right attributes (called inherited) they refer to a non terminal in the right
+                  side of the rule.
+
+            \item An attribute cannot be right for one rule and left for another one.
+
+            \item On the syntactic tree decorated with the attributes we can create a dependency
+                  graph where attributes are nodes and arcs are dependencies. As a convention, an
+                  arc from A to B means that to compute attribute B we need attribute A
+
+            \item For attributes to be computable the dependences on the tree need to avoid
+                  creating a circle (an attribute cannot depend on itself)
+
+            \item one sweep attribute grammars allow for the evaluation of the attributes in one
+                  single depth first visit of the syntactic tree. The order in which we call the
+                  recursive procedure on the kids needs to be defined (a node might have N
+                  children. We need to order them).
+
+                  For each subtree rooted at a node N. Before calling the visit on its children,
+                  compute the right attributes of node N and pass them as the input parameters of
+                  the procedure that implements the visit. This is why we call the right
+                  attributes inherited (we can just compute them with the info we have given from
+                  the parent)
+
+                  The left attributes of node N will be returned by the recursive procedure.
+                  (This is why we call the left attributes synthesysed, because we can compute
+                  them only after we obtained the results of the attributes of the kids).
+
+                  In one sweep Right gets computed during the descent and left during the ascent
+
+            \item 4 conditions for a grammar to be one sweep:
+                  \begin{itemize}
+                        \item The dependency graph has no circuits (for the attributes to be computable)
+                        \item There is no node where a right attribute depends on the left attribute of the
+                              same non terminal.
+                        \item No dependency of an attribute of the child from a left attribute of the father.
+                        \item Siblings can depend on attributes of other siblings, however there must be no
+                              cycle.
+                  \end{itemize}
+                  Notice that the dependencies don't need to be direct, they can be a series of dependencies.
+
+            \item L grammar: the order of visit of the syblings is fixed for every tree and is
+                  from left to right in the grammar rule.
+
+                  Conditions for L: condition for one sweep + siblings must not include any arc
+                  $Dj \rightarrow Di$ with $j > i$.
+      \end{itemize}
+
+      \section{Program analysis}
+      Study of the control flow graph with automaton theory, statistics and logic.
+      \begin{itemize}
+            \item \textbf{def(p) and use(p)}: Every node of the CFG has this two sets that include variables
+                  \begin{itemize}
+                        \item \textbf{def(p)}: Defined variables (reads, left side of assignment)
+                        \item \textbf{use(p)}: Used variables (right side of assigment, condition evaluation)
+                  \end{itemize}
+            \item program traces: possible executions. Some executions are not possible based on
+                  the values that the conditions can have. The problem of finding out which paths
+                  cannot be executed is undecidable (can be transformed into the halting
+                  problem).
+            \item \textbf{Live variables}: In each node we have the in(p) and out(p). The in set are the
+                  variables that will be used in that node or after. The out are the variables that will be
+                  used after that node.
+
+                  \textbf{liveness flow equations}
+                  \begin{verbatim}
+in(p) = use(p) U (out(p) \ def(p))
+out(p) = U_succ in(succ)
+\end{verbatim}
+                  \begin{itemize}
+                        \item Uninitialized variables
+                        \item \textbf{Unused variables}: If a variable is not live outside of its definition block.
+                        \item \textbf{memory allocation}: Find variables that are never live together. They can
+                              be assigned to the same register without interference.
+                  \end{itemize}
+            \item \textbf{Reaching definitions}: In each node we have the in(p) and out(p). They represent
+                  the variables that reach the node and the node that declared them.
+                  \begin{verbatim}
+out(p) = def(p) U (in(p) \ suppressed(p))
+in(p) = U_pred out(pred)
+\end{verbatim}
+                  Can be defined also as a property of the outgoing arc from a node. This means
+                  that all the outgoing arcs from a node have the same reaching definition set.
+      \end{itemize}
+
+      \section{Lab}
+      Regular expressions (Perl syntax) 2 Flex (scanner generator) 3 Bison (parser
+      generator) 4 ACSE (example compiler built from the above)
+
+\end{multicols}
+\end{document}
